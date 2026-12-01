@@ -4,6 +4,7 @@ import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { DemoBanner } from './components/DemoBanner';
 import { Toast } from './components/Toast';
+import { ProtectedRoute } from './components/ProtectedRoute';
 
 import { LandingPage } from './pages/LandingPage';
 import { LoginPage } from './pages/LoginPage';
@@ -20,6 +21,7 @@ import { HowItWorks } from './pages/HowItWorks';
 import { SafetyTransfusion } from './pages/SafetyTransfusion';
 import { UserProfile } from './pages/UserProfile';
 import { PrivacyTerms } from './pages/PrivacyTerms';
+import { DemoPage } from './pages/DemoPage';
 
 function App() {
   return (
@@ -35,18 +37,75 @@ function App() {
           <Route path="/how-it-works" element={<HowItWorks />} />
           <Route path="/verified-directory" element={<VerifiedDirectory />} />
           <Route path="/safety-transfusion" element={<SafetyTransfusion />} />
+          <Route path="/demo" element={<DemoPage />} />
 
-          {/* Role Dashboards */}
-          <Route path="/hospital" element={<HospitalDashboard />} />
-          <Route path="/hospital/new-request" element={<NewHospitalRequest />} />
-          <Route path="/requests/:id" element={<RequestTrackingDetails />} />
-          <Route path="/blood-bank" element={<BloodBankDashboard />} />
-          <Route path="/caregiver" element={<CaregiverDashboard />} />
-          <Route path="/donor" element={<DonorDashboard />} />
-          <Route path="/admin" element={<AdminDashboard />} />
+          {/* Role Protected Dashboards */}
+          <Route
+            path="/hospital"
+            element={
+              <ProtectedRoute allowedRoles={['hospital', 'admin']}>
+                <HospitalDashboard />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/hospital/new-request"
+            element={
+              <ProtectedRoute allowedRoles={['hospital', 'admin']}>
+                <NewHospitalRequest />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/requests/:id"
+            element={
+              <ProtectedRoute allowedRoles={['hospital', 'blood_bank', 'public', 'admin']}>
+                <RequestTrackingDetails />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/blood-bank"
+            element={
+              <ProtectedRoute allowedRoles={['blood_bank', 'admin']}>
+                <BloodBankDashboard />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/caregiver"
+            element={
+              <ProtectedRoute allowedRoles={['public', 'admin']}>
+                <CaregiverDashboard />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/donor"
+            element={
+              <ProtectedRoute allowedRoles={['donor', 'admin']}>
+                <DonorDashboard />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin"
+            element={
+              <ProtectedRoute allowedRoles={['admin']}>
+                <AdminDashboard />
+              </ProtectedRoute>
+            }
+          />
 
-          {/* Common */}
-          <Route path="/profile" element={<UserProfile />} />
+          {/* Common Authenticated Routes */}
+          <Route
+            path="/profile"
+            element={
+              <ProtectedRoute>
+                <UserProfile />
+              </ProtectedRoute>
+            }
+          />
           <Route path="/privacy" element={<PrivacyTerms />} />
           <Route path="/terms" element={<PrivacyTerms />} />
 

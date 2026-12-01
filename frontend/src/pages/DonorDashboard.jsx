@@ -14,31 +14,48 @@ import {
 
 export const DonorDashboard = () => {
   const { currentUser, showToast } = useApp();
+  const storageKey = `bl_donor_prefs_${currentUser?.id || 'demo'}`;
 
-  const [donorData, setDonorData] = useState({
-    blood_group: 'O+',
-    district: 'Mumbai Suburban',
-    suburb: 'Andheri East',
-    willing_to_donate: true,
-    notify_sms: false,
-    notify_email: true,
-    last_donation: '2026-08-14'
+  const [donorData, setDonorData] = useState(() => {
+    try {
+      const saved = localStorage.getItem(storageKey);
+      if (saved) return JSON.parse(saved);
+    } catch {
+      // ignore storage errors
+    }
+    return {
+      blood_group: 'O+',
+      district: 'Mumbai Suburban',
+      suburb: 'Andheri East',
+      willing_to_donate: true,
+      notify_sms: false,
+      notify_email: true,
+      last_donation: '2026-08-14'
+    };
   });
 
-  const [deleteRequested, setDeleteRequested] = useState(false);
+  const [deleteRequested, setDeleteRequested] = useState(() => {
+    try {
+      return localStorage.getItem(`${storageKey}_delete`) === 'true';
+    } catch {
+      return false;
+    }
+  });
 
   const handleSavePreferences = (e) => {
     e.preventDefault();
-    showToast('Voluntary donation preferences updated successfully.', 'success');
+    localStorage.setItem(storageKey, JSON.stringify(donorData));
+    showToast('Voluntary donation preferences saved locally.', 'success');
   };
 
   const handleDeleteWorkflow = () => {
     setDeleteRequested(true);
-    showToast('Your account and donor records have been queued for complete deletion.', 'info');
+    localStorage.setItem(`${storageKey}_delete`, 'true');
+    showToast('Deletion request recorded in prototype session.', 'info');
   };
 
   return (
-    <div className="bg-slate-50 min-h-screen py-8 px-4 sm:px-6 lg:px-8">
+    <div className="bg-slate-50 min-h-screen py-8 px-4 sm:px-6 lg:px-8 animate-fade-in">
       <div className="max-w-4xl mx-auto space-y-6">
         
         {/* Donor Banner */}

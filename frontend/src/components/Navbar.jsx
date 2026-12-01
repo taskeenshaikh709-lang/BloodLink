@@ -1,39 +1,46 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useApp } from '../context/AppContext';
+import { useTheme } from '../context/ThemeContext';
+import { getVisibleNotifications } from '../utils/requestStatus';
 import {
   Activity,
-  ShieldAlert,
   Bell,
-  User,
   LogOut,
-  Hospital,
-  Building2,
-  HeartHandshake,
-  ShieldCheck,
   Menu,
   X,
-  RotateCcw,
-  Sparkles
+  CheckCheck,
+  ChevronDown,
+  Sun,
+  Moon
 } from 'lucide-react';
 
 export const Navbar = () => {
-  const { currentUser, switchDemoRole, notifications, logoutUser, resetDemoData } = useApp();
+  const {
+    currentUser,
+    notifications,
+    markNotificationRead,
+    markAllNotificationsRead,
+    logoutUser
+  } = useApp();
+  const { theme, toggleTheme } = useTheme();
+
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [showRoleDropdown, setShowRoleDropdown] = useState(false);
   const [showNotifMenu, setShowNotifMenu] = useState(false);
+  const [showUserDropdown, setShowUserDropdown] = useState(false);
+
   const location = useLocation();
   const navigate = useNavigate();
+  const notifRef = useRef(null);
+  const userRef = useRef(null);
 
-  const unreadCount = notifications.filter(n => !n.is_read).length;
+  const isHomepage =
+    location.pathname === '/' ||
+    location.pathname === '/BloodLink' ||
+    location.pathname === '/BloodLink/';
 
-  const roles = [
-    { key: 'hospital', label: 'Hospital Transfusion Team', icon: Hospital, badge: 'Institution' },
-    { key: 'blood_bank', label: 'Verified Blood Bank', icon: Building2, badge: 'Blood Centre' },
-    { key: 'public', label: 'Patient / Family Caregiver', icon: User, badge: 'Public' },
-    { key: 'donor', label: 'Voluntary Donor (Opt-in)', icon: HeartHandshake, badge: 'Volunteer' },
-    { key: 'admin', label: 'Platform Administrator', icon: ShieldCheck, badge: 'System Admin' },
-  ];
+  const visibleNotifications = getVisibleNotifications(notifications, currentUser);
+  const unreadCount = visibleNotifications.filter((n) => !n.is_read).length;
 
   const getDashboardPath = (role) => {
     switch (role) {
@@ -46,237 +53,356 @@ export const Navbar = () => {
     }
   };
 
-  return (
-    <header className="bg-white border-b border-slate-200 sticky top-0 z-50">
-      {/* Top Regulatory & Demo Notice Strip */}
-      <div className="bg-slate-900 text-slate-300 text-xs py-1.5 px-4 font-mono flex items-center justify-between border-b border-slate-800">
-        <div className="flex items-center space-x-2 truncate">
-          <span className="bg-red-600 text-white font-bold px-1.5 py-0.5 rounded text-[10px] uppercase tracking-wider">Demo Prototype</span>
-          <span className="hidden sm:inline">Emergency Blood Coordination Network (Mumbai Metropolitan Area)</span>
-          <span className="text-slate-400 hidden md:inline">• Non-commercial • Not a Blood Seller</span>
-        </div>
-        <div className="flex items-center space-x-3 text-xs">
-          <button
-            onClick={resetDemoData}
-            title="Reset prototype state to initial demo seed"
-            className="flex items-center space-x-1 text-slate-300 hover:text-white transition"
-          >
-            <RotateCcw className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Reset Seed</span>
-          </button>
-        </div>
-      </div>
+  // Close menus on outside click or Escape key
+  useEffect(() => {
+    const handleOutsideClick = (e) => {
+      if (notifRef.current && !notifRef.current.contains(e.target)) {
+        setShowNotifMenu(false);
+      }
+      if (userRef.current && !userRef.current.contains(e.target)) {
+        setShowUserDropdown(false);
+      }
+    };
+    const handleEscape = (e) => {
+      if (e.key === 'Escape') {
+        setShowNotifMenu(false);
+        setShowUserDropdown(false);
+        setMobileMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutsideClick);
+    document.addEventListener('keydown', handleEscape);
+    return () => {
+      document.removeEventListener('mousedown', handleOutsideClick);
+      document.removeEventListener('keydown', handleEscape);
+    };
+  }, []);
 
-      {/* Main Navbar */}
+  // Close mobile drawer automatically on route change
+  useEffect(() => {
+    setMobileMenuOpen(false);
+    setShowNotifMenu(false);
+    setShowUserDropdown(false);
+  }, [location.pathname]);
+
+  const handleNotificationClick = (notif) => {
+    markNotificationRead(notif.id);
+    setShowNotifMenu(false);
+
+    if (notif.request_id) {
+      const suffix = notif.tab === 'chat' ? '?tab=chat' : '';
+      navigate(`/requests/${notif.request_id}${suffix}`);
+    } else if (notif.role_target === 'admin') {
+      navigate('/admin');
+    } else if (notif.role_target === 'hospital') {
+      navigate('/hospital');
+    } else if (notif.role_target === 'blood_bank') {
+      navigate('/blood-bank');
+    } else if (notif.role_target === 'public') {
+      navigate('/caregiver');
+    } else {
+      navigate('/');
+    }
+  };
+
+  return (
+    <header className="bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 sticky top-0 z-40 shadow-xs">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between h-16 items-center">
           
           {/* Brand Logo */}
           <div className="flex items-center space-x-3">
-            <Link to="/" className="flex items-center space-x-2.5">
-              <div className="w-9 h-9 rounded-lg bg-red-600 flex items-center justify-center text-white shadow-sm font-bold text-lg">
+            <Link to="/" className="flex items-center space-x-2.5 group">
+              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-red-500 to-red-700 flex items-center justify-center text-white font-bold text-lg shadow-sm group-hover:shadow-md group-hover:scale-105 transition-smooth">
                 <Activity className="w-5 h-5 text-white" />
               </div>
               <div className="flex flex-col">
-                <span className="font-extrabold text-slate-900 tracking-tight text-xl leading-none">
-                  BLOOD<span className="text-red-600">LINK</span>
+                <span className="font-bold text-slate-900 dark:text-slate-50 tracking-tight text-xl leading-none">
+                  BLOOD<span className="text-red-600 dark:text-red-400">LINK</span>
                 </span>
-                <span className="text-[10px] text-slate-500 font-medium tracking-wide">MUMBAI EMERGENCY GRID</span>
+                <span className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">
+                  Emergency Blood Coordination
+                </span>
               </div>
             </Link>
           </div>
 
-          {/* Center Navigation Links */}
-          <nav className="hidden md:flex items-center space-x-6 text-sm font-medium text-slate-600">
-            <Link to="/how-it-works" className={`hover:text-red-600 transition ${location.pathname === '/how-it-works' ? 'text-red-600 font-semibold' : ''}`}>
+          {/* Center Navigation Links: Home, How It Works, About, Safety */}
+          <nav aria-label="Main Navigation" className="hidden md:flex items-center space-x-1 text-sm font-medium text-slate-600 dark:text-slate-300">
+            <Link
+              to="/"
+              className={`px-3 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white transition-smooth ${
+                location.pathname === '/' ? 'text-red-600 dark:text-red-400 bg-red-50/70 dark:bg-red-950/40 font-semibold' : ''
+              }`}
+            >
+              Home
+            </Link>
+            <Link
+              to="/how-it-works"
+              className={`px-3 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white transition-smooth ${
+                location.pathname === '/how-it-works' ? 'text-red-600 dark:text-red-400 bg-red-50/70 dark:bg-red-950/40 font-semibold' : ''
+              }`}
+            >
               How It Works
             </Link>
-            <Link to="/verified-directory" className={`hover:text-red-600 transition ${location.pathname === '/verified-directory' ? 'text-red-600 font-semibold' : ''}`}>
-              Live Directory
+            <Link
+              to="/verified-directory"
+              className={`px-3 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white transition-smooth ${
+                location.pathname === '/verified-directory' ? 'text-red-600 dark:text-red-400 bg-red-50/70 dark:bg-red-950/40 font-semibold' : ''
+              }`}
+            >
+              About
             </Link>
-            <Link to="/safety-transfusion" className={`hover:text-red-600 transition ${location.pathname === '/safety-transfusion' ? 'text-red-600 font-semibold' : ''}`}>
-              Safety & Regulations
+            <Link
+              to="/safety-transfusion"
+              className={`px-3 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white transition-smooth ${
+                location.pathname === '/safety-transfusion' ? 'text-red-600 dark:text-red-400 bg-red-50/70 dark:bg-red-950/40 font-semibold' : ''
+              }`}
+            >
+              Safety
             </Link>
-            {currentUser && (
-              <Link
-                to={getDashboardPath(currentUser.role)}
-                className="text-slate-900 font-semibold bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-md transition"
-              >
-                My Dashboard
-              </Link>
-            )}
           </nav>
 
-          {/* Right Action Tools: Role Switcher & User Profile */}
-          <div className="flex items-center space-x-3">
+          {/* Right Area */}
+          <div className="flex items-center space-x-2.5 sm:space-x-3">
             
-            {/* Quick Demo Switcher Pill */}
-            <div className="relative">
-              <button
-                onClick={() => setShowRoleDropdown(!showRoleDropdown)}
-                className="flex items-center space-x-2 bg-red-50 hover:bg-red-100 text-red-700 text-xs font-semibold px-3 py-1.5 rounded-full border border-red-200 transition"
-              >
-                <Sparkles className="w-3.5 h-3.5 text-red-600" />
-                <span className="capitalize hidden sm:inline">Role: {currentUser ? currentUser.role.replace('_', ' ') : 'Select Role'}</span>
-                <span className="sm:hidden font-mono text-[11px]">ROLE</span>
-              </button>
+            {/* Theme Toggle (Sun / Moon) */}
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+              title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+              className="p-2 rounded-xl border border-slate-200/80 dark:border-slate-700/80 bg-slate-50/70 dark:bg-slate-800/80 text-slate-600 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-smooth btn-press"
+            >
+              {theme === 'dark' ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4" />}
+            </button>
 
-              {showRoleDropdown && (
-                <div className="absolute right-0 mt-2 w-72 bg-white rounded-xl shadow-xl border border-slate-200 py-2 z-50">
-                  <div className="px-3 py-2 border-b border-slate-100">
-                    <p className="text-xs font-bold text-slate-900 uppercase tracking-wider">Interactive Demo Roles</p>
-                    <p className="text-[11px] text-slate-500">Switch instantaneously without passwords</p>
-                  </div>
-                  <div className="py-1">
-                    {roles.map(r => {
-                      const Icon = r.icon;
-                      const active = currentUser?.role === r.key;
-                      return (
-                        <button
-                          key={r.key}
-                          onClick={() => {
-                            switchDemoRole(r.key);
-                            setShowRoleDropdown(false);
-                            navigate(getDashboardPath(r.key));
-                          }}
-                          className={`w-full text-left px-3 py-2.5 flex items-center justify-between text-xs hover:bg-slate-50 transition ${active ? 'bg-red-50/70 font-semibold text-red-700' : 'text-slate-700'}`}
-                        >
-                          <div className="flex items-center space-x-2.5">
-                            <Icon className={`w-4 h-4 ${active ? 'text-red-600' : 'text-slate-400'}`} />
-                            <span>{r.label}</span>
-                          </div>
-                          <span className="text-[10px] bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded">
-                            {r.badge}
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
-            </div>
-
-            {/* Notification Bell */}
-            <div className="relative">
-              <button
-                onClick={() => setShowNotifMenu(!showNotifMenu)}
-                className="p-2 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-lg relative transition"
-                title="Simulated In-App Notifications"
-              >
-                <Bell className="w-5 h-5" />
-                {unreadCount > 0 && (
-                  <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-red-600 rounded-full ring-2 ring-white"></span>
-                )}
-              </button>
-
-              {showNotifMenu && (
-                <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-white rounded-xl shadow-2xl border border-slate-200 py-2 z-50">
-                  <div className="px-4 py-2 border-b border-slate-100 flex items-center justify-between">
-                    <span className="font-semibold text-slate-900 text-sm">Transfusion Alerts</span>
-                    <span className="text-xs text-slate-500">{notifications.length} simulated alerts</span>
-                  </div>
-                  <div className="max-h-72 overflow-y-auto divide-y divide-slate-100">
-                    {notifications.map(n => (
-                      <div key={n.id} className="p-3 text-xs hover:bg-slate-50">
-                        <div className="flex items-center justify-between font-medium text-slate-800">
-                          <span>{n.title}</span>
-                          <span className="text-[10px] text-slate-400 font-mono">SIMULATED</span>
-                        </div>
-                        <p className="text-slate-600 mt-1 leading-snug">{n.message}</p>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
-
-            {/* User Profile or Login */}
-            {currentUser ? (
-              <div className="flex items-center space-x-2">
-                <Link
-                  to="/profile"
-                  className="flex items-center space-x-2 text-slate-700 hover:text-slate-900 py-1 px-2 rounded-lg hover:bg-slate-100 transition"
-                  title="View Profile"
-                >
-                  <div className="w-7 h-7 rounded-full bg-slate-800 text-white flex items-center justify-center font-bold text-xs">
-                    {currentUser.name ? currentUser.name[0] : 'U'}
-                  </div>
-                  <div className="hidden lg:block text-left">
-                    <p className="text-xs font-semibold text-slate-900 leading-tight truncate max-w-[120px]">{currentUser.name}</p>
-                    <p className="text-[10px] text-slate-500 capitalize">{currentUser.role.replace('_', ' ')}</p>
-                  </div>
-                </Link>
-                <button
-                  onClick={logoutUser}
-                  title="Logout"
-                  className="p-1.5 text-slate-400 hover:text-red-600 hover:bg-slate-100 rounded-md transition"
-                >
-                  <LogOut className="w-4 h-4" />
-                </button>
-              </div>
-            ) : (
-              <div className="flex items-center space-x-2">
+            {/* If on Public Homepage OR logged out: show clean Login button only */}
+            {isHomepage || !currentUser ? (
+              <div className="hidden sm:flex items-center space-x-3">
                 <Link
                   to="/login"
-                  className="text-xs font-semibold text-slate-700 hover:text-slate-900 px-3 py-1.5 rounded-md hover:bg-slate-100"
+                  className="px-5 py-2 text-sm font-semibold text-white bg-red-600 hover:bg-red-700 rounded-lg transition-smooth btn-press shadow-xs hover:shadow-md"
                 >
-                  Log In
+                  Login
                 </Link>
+              </div>
+            ) : (
+              /* Logged in on portal pages: show scoped Notifications, Dashboard, and Profile */
+              <div className="hidden sm:flex items-center space-x-3">
+                
+                {/* Notifications */}
+                <div className="relative" ref={notifRef}>
+                  <button
+                    type="button"
+                    onClick={() => setShowNotifMenu(!showNotifMenu)}
+                    aria-label={`Notifications (${unreadCount} unread)`}
+                    aria-expanded={showNotifMenu}
+                    aria-haspopup="true"
+                    className="p-2 rounded-lg text-slate-600 hover:bg-slate-100 relative transition-smooth btn-press"
+                  >
+                    <Bell className="w-5 h-5" />
+                    {unreadCount > 0 && (
+                      <span className="absolute top-1 right-1 min-w-[16px] h-4 px-1 bg-red-600 text-white text-[10px] font-bold rounded-full flex items-center justify-center">
+                        {unreadCount}
+                      </span>
+                    )}
+                  </button>
+
+                  {showNotifMenu && (
+                    <div className="absolute right-0 mt-2 w-80 bg-white rounded-xl shadow-lg border border-slate-200 py-2 z-50 animate-slide-down">
+                      <div className="px-4 py-2 border-b border-slate-100 flex items-center justify-between">
+                        <span className="text-xs font-semibold text-slate-900">
+                          Notifications ({unreadCount} unread)
+                        </span>
+                        {unreadCount > 0 && (
+                          <button
+                            type="button"
+                            onClick={markAllNotificationsRead}
+                            className="text-xs text-blue-600 hover:underline flex items-center space-x-1"
+                          >
+                            <CheckCheck className="w-3.5 h-3.5" />
+                            <span>Mark all read</span>
+                          </button>
+                        )}
+                      </div>
+                      <div className="max-h-72 overflow-y-auto divide-y divide-slate-100">
+                        {visibleNotifications.length === 0 ? (
+                          <div className="p-6 text-center text-xs text-slate-500">
+                            No notifications for this account yet.
+                          </div>
+                        ) : (
+                          visibleNotifications.slice(0, 8).map((n) => (
+                            <button
+                              key={n.id}
+                              type="button"
+                              onClick={() => handleNotificationClick(n)}
+                              className={`w-full text-left p-3 text-xs hover:bg-slate-50 transition-smooth block ${
+                                !n.is_read ? 'bg-red-50/40' : ''
+                              }`}
+                            >
+                              <div className="flex items-start justify-between gap-2">
+                                <div className="font-semibold text-slate-900">{n.title}</div>
+                                {!n.is_read && (
+                                  <span className="w-2 h-2 rounded-full bg-red-600 flex-shrink-0 mt-1" />
+                                )}
+                              </div>
+                              <div className="text-slate-600 text-xs mt-0.5 leading-snug">{n.message}</div>
+                            </button>
+                          ))
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* Dashboard Link */}
                 <Link
-                  to="/register"
-                  className="text-xs font-semibold bg-red-600 text-white px-3.5 py-1.5 rounded-lg hover:bg-red-700 shadow-sm transition"
+                  to={getDashboardPath(currentUser.role)}
+                  className="px-3.5 py-1.5 text-xs font-semibold text-slate-800 bg-slate-100 hover:bg-slate-200 rounded-lg transition-smooth btn-press"
                 >
-                  Choose Role
+                  Dashboard
                 </Link>
+
+                {/* User menu dropdown */}
+                <div className="relative" ref={userRef}>
+                  <button
+                    type="button"
+                    onClick={() => setShowUserDropdown(!showUserDropdown)}
+                    aria-expanded={showUserDropdown}
+                    aria-haspopup="true"
+                    className="flex items-center space-x-2 text-slate-700 hover:text-slate-900 px-2 py-1.5 rounded-lg hover:bg-slate-100 transition-smooth btn-press"
+                  >
+                    <div className="w-7 h-7 rounded-full bg-slate-900 text-white flex items-center justify-center font-bold text-xs">
+                      {currentUser?.name ? currentUser.name[0] : 'U'}
+                    </div>
+                    <span className="text-xs font-semibold text-slate-800 max-w-[110px] truncate">
+                      {currentUser?.name}
+                    </span>
+                    <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
+                  </button>
+
+                  {showUserDropdown && (
+                    <div className="absolute right-0 mt-2 w-52 bg-white rounded-xl shadow-lg border border-slate-200 py-1 z-50 animate-slide-down">
+                      <div className="px-4 py-2 border-b border-slate-100">
+                        <p className="text-xs font-semibold text-slate-900 truncate">{currentUser.name}</p>
+                        <p className="text-xs text-slate-500 capitalize">{currentUser.role.replace('_', ' ')}</p>
+                      </div>
+                      <Link
+                        to="/profile"
+                        onClick={() => setShowUserDropdown(false)}
+                        className="block px-4 py-2 text-xs text-slate-700 hover:bg-slate-50"
+                      >
+                        Profile Settings
+                      </Link>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setShowUserDropdown(false);
+                          logoutUser();
+                          navigate('/');
+                        }}
+                        className="w-full text-left px-4 py-2 text-xs text-red-600 hover:bg-red-50 flex items-center space-x-1.5"
+                      >
+                        <LogOut className="w-3.5 h-3.5" />
+                        <span>Sign Out</span>
+                      </button>
+                    </div>
+                  )}
+                </div>
+
               </div>
             )}
 
             {/* Mobile menu toggle */}
-            <div className="md:hidden">
+            <div className="flex md:hidden">
               <button
+                type="button"
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                className="p-2 text-slate-600 hover:text-slate-900"
+                aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+                aria-expanded={mobileMenuOpen}
+                className="p-2 rounded-lg text-slate-600 hover:bg-slate-100"
               >
                 {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
               </button>
             </div>
 
           </div>
+
         </div>
       </div>
 
-      {/* Mobile Menu */}
+      {/* Mobile Drawer */}
       {mobileMenuOpen && (
-        <div className="md:hidden border-t border-slate-200 bg-white px-4 pt-3 pb-5 space-y-2 text-sm font-medium">
+        <div className="md:hidden border-t border-slate-200 bg-white px-4 pt-2 pb-4 space-y-2 animate-slide-down">
+          <Link
+            to="/"
+            onClick={() => setMobileMenuOpen(false)}
+            className="block px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50 rounded-lg"
+          >
+            Home
+          </Link>
           <Link
             to="/how-it-works"
             onClick={() => setMobileMenuOpen(false)}
-            className="block py-2 text-slate-700 hover:text-red-600"
+            className="block px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50 rounded-lg"
           >
             How It Works
           </Link>
           <Link
             to="/verified-directory"
             onClick={() => setMobileMenuOpen(false)}
-            className="block py-2 text-slate-700 hover:text-red-600"
+            className="block px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50 rounded-lg"
           >
-            Live Directory
+            About
           </Link>
           <Link
             to="/safety-transfusion"
             onClick={() => setMobileMenuOpen(false)}
-            className="block py-2 text-slate-700 hover:text-red-600"
+            className="block px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50 rounded-lg"
           >
-            Safety & Regulations
+            Safety
           </Link>
-          {currentUser && (
+
+          {isHomepage || !currentUser ? (
             <Link
-              to={getDashboardPath(currentUser.role)}
+              to="/login"
               onClick={() => setMobileMenuOpen(false)}
-              className="block py-2 text-red-600 font-bold"
+              className="block w-full text-center px-4 py-2.5 text-sm font-semibold text-white bg-red-600 hover:bg-red-700 rounded-lg mt-2"
             >
-              Go to {currentUser.role.replace('_', ' ').toUpperCase()} Dashboard
+              Login
             </Link>
+          ) : (
+            <div className="pt-2 border-t border-slate-100 space-y-2">
+              <div className="px-3 py-1.5 text-xs text-slate-500">
+                Signed in as <strong className="text-slate-900">{currentUser.name}</strong> ({unreadCount} unread alerts)
+              </div>
+              <Link
+                to={getDashboardPath(currentUser.role)}
+                onClick={() => setMobileMenuOpen(false)}
+                className="block px-3 py-2.5 text-sm font-semibold text-slate-900 bg-slate-100 rounded-lg"
+              >
+                Go to Dashboard
+              </Link>
+              <Link
+                to="/profile"
+                onClick={() => setMobileMenuOpen(false)}
+                className="block px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50 rounded-lg"
+              >
+                Profile Settings
+              </Link>
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  logoutUser();
+                  navigate('/');
+                }}
+                className="w-full text-left px-3 py-2.5 text-sm font-medium text-red-600 hover:bg-red-50 rounded-lg"
+              >
+                Sign Out
+              </button>
+            </div>
           )}
         </div>
       )}

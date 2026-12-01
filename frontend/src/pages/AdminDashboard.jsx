@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
+import { TiltCard } from '../components/TiltCard';
+import { AnimatedCounter } from '../components/ScrollReveal';
 import {
   ShieldCheck,
   Building2,
@@ -34,12 +36,17 @@ export const AdminDashboard = () => {
 
   const handleThresholdSave = (e) => {
     e.preventDefault();
-    setStaleThresholdHours(Number(thresholdInput));
-    showToast(`Stale stock threshold updated to ${thresholdInput} hours.`, 'success');
+    const num = parseInt(thresholdInput, 10);
+    if (!Number.isFinite(num) || num < 1 || num > 48) {
+      showToast('Stale threshold must be between 1 and 48 hours.', 'error');
+      return;
+    }
+    setStaleThresholdHours(num);
+    showToast(`Stale stock threshold updated to ${num} hours.`, 'success');
   };
 
   return (
-    <div className="bg-slate-50 min-h-screen py-8 px-4 sm:px-6 lg:px-8">
+    <div className="bg-slate-50 min-h-screen py-8 px-4 sm:px-6 lg:px-8 animate-fade-in">
       <div className="max-w-7xl mx-auto space-y-6">
         
         {/* Admin Header */}
@@ -66,31 +73,39 @@ export const AdminDashboard = () => {
           </div>
         </div>
 
-        {/* 4 Stats Cards */}
+        {/* 4 Stats Cards with 3D Depth & Real Counters */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-            <span className="text-xs text-slate-500 font-medium">Pending Approvals</span>
-            <div className="text-2xl font-black text-amber-600 mt-1">{pendingInstitutions.length}</div>
-            <div className="text-[11px] text-slate-500 mt-1">Awaiting Form 28C audit</div>
-          </div>
+          <TiltCard maxRotation={6} scale={1.03} className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 transition-card">
+            <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">Pending Approvals</span>
+            <div className="text-2xl sm:text-3xl font-bold text-amber-600 dark:text-amber-400 mt-1.5">
+              <AnimatedCounter value={pendingInstitutions.length} />
+            </div>
+            <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Awaiting Form 28C audit</div>
+          </TiltCard>
 
-          <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-            <span className="text-xs text-slate-500 font-medium">Active Medical Partners</span>
-            <div className="text-2xl font-black text-emerald-600 mt-1">{verifiedInstitutions.length}</div>
-            <div className="text-[11px] text-slate-500 mt-1">Verified blood centres & hospitals</div>
-          </div>
+          <TiltCard maxRotation={6} scale={1.03} className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 transition-card">
+            <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">Active Medical Partners</span>
+            <div className="text-2xl sm:text-3xl font-bold text-emerald-600 dark:text-emerald-400 mt-1.5">
+              <AnimatedCounter value={verifiedInstitutions.length} />
+            </div>
+            <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Verified blood centres &amp; hospitals</div>
+          </TiltCard>
 
-          <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-            <span className="text-xs text-slate-500 font-medium">Lifetime Requisitions</span>
-            <div className="text-2xl font-black text-slate-900 mt-1">{requests.length}</div>
-            <div className="text-[11px] text-slate-500 mt-1">Network emergency dispatches</div>
-          </div>
+          <TiltCard maxRotation={6} scale={1.03} className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 transition-card">
+            <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">Lifetime Requisitions</span>
+            <div className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white mt-1.5">
+              <AnimatedCounter value={requests.length} />
+            </div>
+            <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Network emergency dispatches</div>
+          </TiltCard>
 
-          <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-            <span className="text-xs text-slate-500 font-medium">Immutable Audit Trail</span>
-            <div className="text-2xl font-black text-blue-600 mt-1">{auditLogs.length}</div>
-            <div className="text-[11px] text-slate-500 mt-1">Security & regulatory events</div>
-          </div>
+          <TiltCard maxRotation={6} scale={1.03} className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 transition-card">
+            <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">Immutable Audit Trail</span>
+            <div className="text-2xl sm:text-3xl font-bold text-blue-600 dark:text-blue-400 mt-1.5">
+              <AnimatedCounter value={auditLogs.length} />
+            </div>
+            <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Security &amp; regulatory events</div>
+          </TiltCard>
         </div>
 
         {/* Navigation Tabs */}

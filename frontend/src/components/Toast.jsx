@@ -1,31 +1,51 @@
 import React from 'react';
 import { useApp } from '../context/AppContext';
-import { CheckCircle, AlertCircle, Info, X } from 'lucide-react';
+import { CheckCircle2, AlertCircle, Info, X } from 'lucide-react';
 
 export const Toast = () => {
-  const { toast } = useApp();
+  const { toast, dismissToast } = useApp();
 
   if (!toast) return null;
 
-  const icons = {
-    success: <CheckCircle className="w-5 h-5 text-emerald-500 flex-shrink-0" />,
-    error: <AlertCircle className="w-5 h-5 text-red-500 flex-shrink-0" />,
-    info: <Info className="w-5 h-5 text-blue-500 flex-shrink-0" />
+  const config = {
+    success: {
+      icon: <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400 flex-shrink-0" />,
+      style:
+        'border-emerald-300 dark:border-emerald-500/40 bg-emerald-50 dark:bg-slate-900/95 text-emerald-950 dark:text-emerald-200 shadow-lg'
+    },
+    error: {
+      icon: <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400 flex-shrink-0" />,
+      style:
+        'border-red-300 dark:border-red-500/40 bg-red-50 dark:bg-slate-900/95 text-red-950 dark:text-red-200 shadow-lg'
+    },
+    info: {
+      icon: <Info className="w-5 h-5 text-blue-600 dark:text-blue-400 flex-shrink-0" />,
+      style:
+        'border-blue-300 dark:border-blue-500/40 bg-blue-50 dark:bg-slate-900/95 text-blue-950 dark:text-blue-200 shadow-lg'
+    }
   };
 
-  const borders = {
-    success: 'border-emerald-200 bg-emerald-50/90 text-emerald-950',
-    error: 'border-red-200 bg-red-50/90 text-red-950',
-    info: 'border-blue-200 bg-blue-50/90 text-blue-950'
-  };
+  const currentConfig = config[toast.type] || config.info;
 
   return (
-    <div className="fixed bottom-5 right-5 z-50 max-w-md w-full px-4 animate-in fade-in slide-in-from-bottom-5 duration-300">
-      <div className={`p-4 rounded-xl shadow-xl border flex items-start space-x-3 backdrop-blur-md ${borders[toast.type] || borders.info}`}>
-        {icons[toast.type] || icons.info}
-        <div className="flex-1 text-xs font-medium leading-relaxed">
+    <div
+      role="status"
+      aria-live="polite"
+      className="fixed bottom-4 left-4 right-4 sm:left-auto sm:bottom-5 sm:right-5 z-50 sm:max-w-sm sm:w-full animate-fade-in-up"
+    >
+      <div className={`p-4 rounded-2xl border flex items-start space-x-3 backdrop-blur-md ${currentConfig.style}`}>
+        {currentConfig.icon}
+        <div className="flex-1 text-xs font-semibold leading-relaxed">
           {toast.message}
         </div>
+        <button
+          type="button"
+          onClick={dismissToast}
+          aria-label="Dismiss notification"
+          className="text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-100 p-1 rounded-md transition"
+        >
+          <X className="w-4 h-4" />
+        </button>
       </div>
     </div>
   );

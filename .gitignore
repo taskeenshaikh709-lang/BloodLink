@@ -1,20 +1,26 @@
-
 # Node dependencies
 node_modules/
 frontend/node_modules/
 
 # Python environment
 venv/
+.venv/
 backend/venv/
 __pycache__/
 *.pyc
+.pytest_cache/
+backend/.pytest_cache/
 
 # Environment secrets
 .env
 .env.*
+!.env.example
+!frontend/.env.example
+!backend/.env.example
 
 # Local databases
 *.db
+backend/instance/
 
 # Build files
 frontend/dist/

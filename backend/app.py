@@ -6,16 +6,16 @@ from flask_cors import CORS
 from config import Config
 from models import (
     db, User, Institution, InstitutionDocument, BloodInventory,
-    BloodRequest, RequestRecipient, RequestEvent, DonorProfile,
+    BloodRequest, RequestRecipient, RequestEvent, RequestMessage, DonorProfile,
     Notification, AuditLog, Role, VerificationStatus, RequestStatus,
     ResponseStatus, UrgencyLevel, BloodComponent, BloodGroup
 )
 from auth import generate_token, token_required, roles_required, log_audit
 from seed import seed_database
 
-def create_app():
+def create_app(config_class=Config):
     app = Flask(__name__)
-    app.config.from_object(Config)
+    app.config.from_object(config_class)
 
     CORS(app, resources={r"/api/*": {"origins": "*"}})
     db.init_app(app)
@@ -443,6 +443,48 @@ def create_app():
             'message': 'Request marked as cancelled.',
             'request': blood_req.to_dict()
         })
+
+    # ----------------------------------------------------
+    # REQUEST-SPECIFIC MESSAGING / LOGISTICS CHAT
+    # ----------------------------------------------------
+    @app.route('/api/requests/<int:req_id>/messages', methods=['GET'])
+    @token_required
+    def get_request_messages(user, req_id):
+        blood_req = BloodRequest.query.get_or_404(req_id)
+        msgs = RequestMessage.query.filter_by(request_id=blood_req.id).order_by(RequestMessage.created_at.asc()).all()
+        return jsonify({
+            'request_id': req_id,
+            'messages': [m.to_dict() for m in msgs]
+        })
+
+    @app.route('/api/requests/<int:req_id>/messages', methods=['POST'])
+    @token_required
+    def send_request_message(user, req_id):
+        blood_req = BloodRequest.query.get_or_404(req_id)
+        data = request.get_json() or {}
+        text = data.get('text', '').strip()
+
+        if not text:
+            return jsonify({'error': 'Message text is required.'}), 400
+
+        inst_name = user.institution.name if user.institution else None
+        msg = RequestMessage(
+            request_id=blood_req.id,
+            sender_id=user.id,
+            sender_name=user.name,
+            sender_role=user.role,
+            sender_institution=inst_name,
+            text=text
+        )
+        db.session.add(msg)
+        db.session.commit()
+
+        log_audit('SEND_REQUEST_MESSAGE', 'REQUEST_MESSAGE', actor=user, resource_id=msg.id, details=f"Requisition #{blood_req.reference_no}")
+
+        return jsonify({
+            'message': 'Message sent successfully.',
+            'item': msg.to_dict()
+        }), 201
 
     # ----------------------------------------------------
     # BLOOD BANK ACTIONS: RESPONDING & STOCK CONTROL

@@ -396,3 +396,31 @@ class AuditLog(db.Model):
             'ip_address': self.ip_address,
             'timestamp': self.timestamp.isoformat() if self.timestamp else None
         }
+
+class RequestMessage(db.Model):
+    __tablename__ = 'request_messages'
+
+    id = db.Column(db.Integer, primary_key=True)
+    request_id = db.Column(db.Integer, db.ForeignKey('blood_requests.id'), nullable=False, index=True)
+    sender_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
+    sender_name = db.Column(db.String(120), nullable=False)
+    sender_role = db.Column(db.String(32), nullable=False)
+    sender_institution = db.Column(db.String(150), nullable=True)
+    text = db.Column(db.Text, nullable=False)
+    created_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc), index=True)
+
+    request = db.relationship('BloodRequest', backref=db.backref('messages', cascade='all, delete-orphan', order_by='RequestMessage.created_at.asc()'))
+    sender = db.relationship('User')
+
+    def to_dict(self):
+        return {
+            'id': self.id,
+            'request_id': self.request_id,
+            'sender_id': self.sender_id,
+            'sender_name': self.sender_name,
+            'sender_role': self.sender_role,
+            'sender_institution': self.sender_institution,
+            'text': self.text,
+            'created_at': self.created_at.isoformat() if self.created_at else None
+        }
+

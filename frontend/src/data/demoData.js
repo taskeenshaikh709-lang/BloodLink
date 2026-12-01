@@ -349,14 +349,50 @@ export const INITIAL_REQUESTS = [
 ];
 
 export const INITIAL_NOTIFICATIONS = [
-  { id: 1, role_target: 'hospital', title: 'Availability Confirmed for BL-MUM-2026-8812', message: 'Tata Memorial Centre Blood Bank confirmed 2 units of PRBC (O-). Click to coordinate pickup.', is_read: false, created_at: minutesAgo(44), channel: 'IN_APP' },
-  { id: 2, role_target: 'blood_bank', title: 'New Critical Blood Alert [O-]', message: 'KEM Hospital requires 3 units of PRBC (O-) within 2 hours. Review queue.', is_read: false, created_at: hoursAgo(1.18), channel: 'IN_APP' },
-  { id: 3, role_target: 'public', title: 'Emergency Request BL-PUB-2026-1044 Dispatched', message: 'Your request has been routed to 2 nearby verified blood centres. Please keep the patient requisition slip ready.', is_read: false, created_at: minutesAgo(34), channel: 'IN_APP' },
-  { id: 4, role_target: 'admin', title: 'Institutional Verification Pending', message: 'Sanjeevani Voluntary Blood Bank has uploaded Form 28C application. Review required.', is_read: false, created_at: hoursAgo(3), channel: 'IN_APP' }
+  { id: 1, user_id: 101, role_target: 'hospital', request_id: 1, title: 'Availability Confirmed for BL-MUM-2026-8812', message: 'Tata Memorial Centre Blood Bank confirmed 2 units of PRBC (O-). Click to coordinate pickup.', is_read: false, created_at: minutesAgo(44), channel: 'IN_APP' },
+  { id: 2, role_target: 'blood_bank', request_id: 1, title: 'New Critical Blood Alert [O-]', message: 'KEM Hospital requires 3 units of PRBC (O-) within 2 hours. Review queue.', is_read: false, created_at: hoursAgo(1.18), channel: 'IN_APP' },
+  { id: 3, user_id: 103, role_target: 'public', request_id: 2, title: 'Emergency Request BL-PUB-2026-1044 Dispatched', message: 'Your request has been routed to 2 nearby verified blood centres. Please keep the patient requisition slip ready.', is_read: false, created_at: minutesAgo(34), channel: 'IN_APP' },
+  { id: 4, user_id: 105, role_target: 'admin', request_id: null, title: 'Institutional Verification Pending', message: 'Sanjeevani Voluntary Blood Bank has uploaded Form 28C application. Review required.', is_read: false, created_at: hoursAgo(3), channel: 'IN_APP' }
 ];
 
 export const INITIAL_AUDIT_LOGS = [
   { id: 1, action: 'SYSTEM_INITIALIZATION', actor_email: 'admin@bloodlink.org', actor_role: 'admin', resource_type: 'SYSTEM', details: 'Initialized verified Mumbai medical network bootstrap.', timestamp: hoursAgo(4) },
   { id: 2, action: 'REQUEST_DISPATCH', actor_email: 'hospital@bloodlink.org', actor_role: 'hospital', resource_type: 'BLOOD_REQUEST', resource_id: 'BL-MUM-2026-8812', details: 'Dispatched emergency requisition to 3 blood centres.', timestamp: hoursAgo(1.2) },
   { id: 3, action: 'BANK_CONFIRMATION', actor_email: 'bank@bloodlink.org', actor_role: 'blood_bank', resource_type: 'REQUEST_RECIPIENT', resource_id: '101', details: 'Confirmed 2 units reported ready for manual crossmatch protocol.', timestamp: minutesAgo(45) }
+];
+
+export const INITIAL_REQUEST_MESSAGES = [
+  {
+    id: 1,
+    request_id: 1, // Linked to BL-MUM-2026-8812
+    sender_user_id: 101,
+    sender_name: 'Dr. Ananya Sen (KEM Transfusion)',
+    sender_role: 'hospital',
+    sender_institution: 'KEM Hospital & Seth GS Medical College',
+    message: 'Trauma patient in Emergency OT #2 with hemorrhagic shock. EDTA pilot crossmatch tube labeled and prepared. Can you confirm PRBC unit reservation?',
+    timestamp: minutesAgo(38),
+    is_read: true
+  },
+  {
+    id: 2,
+    request_id: 1,
+    sender_user_id: 102,
+    sender_name: 'Kavita Deshmukh (Blood Centre In-Charge)',
+    sender_role: 'blood_bank',
+    sender_institution: 'Tata Memorial Centre Blood Bank',
+    message: 'Confirmed. 2 units of O- PRBC have been set aside on rotator shelf #4. Please send hospital orderly with insulated ice carrier and signed doctor requisition Form 27.',
+    timestamp: minutesAgo(28),
+    is_read: true
+  },
+  {
+    id: 3,
+    request_id: 1,
+    sender_user_id: 101,
+    sender_name: 'Dr. Ananya Sen (KEM Transfusion)',
+    sender_role: 'hospital',
+    sender_institution: 'KEM Hospital & Seth GS Medical College',
+    message: 'Hospital orderly dispatched with vaccine cold-box from Parel. ETA 12 minutes.',
+    timestamp: minutesAgo(14),
+    is_read: true
+  }
 ];

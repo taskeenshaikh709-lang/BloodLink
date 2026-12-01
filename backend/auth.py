@@ -30,7 +30,7 @@ def token_required(f):
 
         try:
             payload = jwt.decode(token, current_app.config['SECRET_KEY'], algorithms=['HS256'])
-            user = User.query.get(payload['user_id'])
+            user = db.session.get(User, payload['user_id'])
             if not user or not user.is_active:
                 return jsonify({'error': 'Account inactive or user not found'}), 401
         except jwt.ExpiredSignatureError:

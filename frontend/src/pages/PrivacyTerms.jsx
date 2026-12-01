@@ -8,8 +8,8 @@ export const PrivacyTerms = () => {
         
         <div className="border-b border-slate-100 pb-4">
           <span className="text-xs font-bold text-red-600 uppercase tracking-widest">Healthcare Data Governance</span>
-          <h1 className="text-2xl font-black text-slate-900 mt-1">Privacy Notice & Terms of Coordination</h1>
-          <p className="text-slate-500 mt-1">Compliant with the Digital Personal Data Protection Act (DPDP), 2023</p>
+          <h1 className="text-2xl font-semibold text-slate-900 mt-1">Privacy Notice &amp; Terms of Coordination</h1>
+          <p className="text-slate-500 mt-1">Prototype privacy principles aligned with the Digital Personal Data Protection Act (DPDP), 2023</p>
         </div>
 
         <section className="space-y-2">

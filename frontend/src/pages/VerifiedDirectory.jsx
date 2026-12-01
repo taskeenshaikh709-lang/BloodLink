@@ -30,7 +30,7 @@ export const VerifiedDirectory = () => {
   );
 
   return (
-    <div className="bg-slate-50 min-h-screen py-8 px-4 sm:px-6 lg:px-8">
+    <div className="bg-slate-50 min-h-screen py-8 px-4 sm:px-6 lg:px-8 animate-fade-in">
       <div className="max-w-7xl mx-auto space-y-6">
         
         {/* Header */}
@@ -44,9 +44,9 @@ export const VerifiedDirectory = () => {
                   <span>Licensed Form 28C Centres</span>
                 </span>
               </div>
-              <h1 className="text-2xl font-black text-slate-900 mt-1">Verified Blood Centres & Stock Transparency</h1>
+              <h1 className="text-2xl font-semibold text-slate-900 mt-1">Verified Blood Centres &amp; Stock Transparency</h1>
               <p className="text-xs text-slate-500 mt-1">
-                Real-time reported availability across Mumbai City, Mumbai Suburban, Thane, and Navi Mumbai.
+                Demo reported availability across Mumbai City, Mumbai Suburban, Thane, and Navi Mumbai.
               </p>
             </div>
 
@@ -117,7 +117,7 @@ export const VerifiedDirectory = () => {
             );
 
             return (
-              <div key={bank.id} className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm hover:border-slate-300 transition">
+              <div key={bank.id} className="bg-white rounded-2xl border border-slate-200 p-6 transition-card hover-card-elevate">
                 <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-100 pb-4 mb-4">
                   <div className="flex items-start space-x-3">
                     <div className="w-10 h-10 rounded-xl bg-red-50 text-red-700 flex items-center justify-center font-bold">

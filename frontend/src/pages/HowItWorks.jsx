@@ -51,10 +51,10 @@ export const HowItWorks = () => {
   ];
 
   return (
-    <div className="bg-slate-50 min-h-screen py-12 px-4 sm:px-6 lg:px-8">
+    <div className="bg-slate-50 min-h-screen py-12 px-4 sm:px-6 lg:px-8 animate-fade-in">
       <div className="max-w-4xl mx-auto space-y-10">
         
-        <div className="text-center">
+        <div className="text-center animate-fade-in-up">
           <span className="text-xs font-bold text-red-600 uppercase tracking-widest">End-to-End Coordination Lifecycle</span>
           <h1 className="text-3xl font-black text-slate-900 mt-1">How BloodLink Works</h1>
           <p className="text-sm text-slate-600 mt-2 max-w-xl mx-auto">
@@ -65,7 +65,7 @@ export const HowItWorks = () => {
         {/* Steps Timeline */}
         <div className="space-y-4">
           {steps.map((st, idx) => (
-            <div key={idx} className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col md:flex-row md:items-start gap-4">
+            <div key={idx} className="bg-white rounded-2xl border border-slate-200 p-6 transition-card hover-card-elevate flex flex-col md:flex-row md:items-start gap-4">
               <div className="w-12 h-12 rounded-2xl bg-red-600 text-white flex items-center justify-center font-black text-lg flex-shrink-0">
                 {st.num}
               </div>
@@ -89,17 +89,25 @@ export const HowItWorks = () => {
 
         {/* Interactive Try Demo CTA */}
         <div className="bg-slate-900 text-white rounded-2xl p-8 text-center space-y-4">
-          <h2 className="text-xl font-bold">Experience the Full Emergency Coordination Loop</h2>
-          <p className="text-xs text-slate-400 max-w-lg mx-auto">
-            Open the hospital dashboard, create a sample requisition, switch to the blood bank role to confirm availability, and inspect the real-time event timeline.
+          <h2 className="text-xl font-bold text-white">Experience the Coordination Workflow</h2>
+          <p className="text-xs text-slate-300 max-w-lg mx-auto">
+            Sign in with your role portal or open the interactive Reviewer Sandbox to walk through a complete hospital, patient, and blood bank coordination flow.
           </p>
-          <Link
-            to="/hospital"
-            className="inline-flex items-center space-x-2 px-6 py-3 bg-red-600 hover:bg-red-700 text-white font-semibold rounded-xl text-xs transition"
-          >
-            <span>Launch Hospital Dashboard</span>
-            <ArrowRight className="w-4 h-4" />
-          </Link>
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-1">
+            <Link
+              to="/login"
+              className="inline-flex items-center space-x-2 px-6 py-3 bg-red-600 hover:bg-red-700 text-white font-semibold rounded-xl text-xs transition"
+            >
+              <span>Go to Login</span>
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+            <Link
+              to="/demo"
+              className="inline-flex items-center space-x-2 px-6 py-3 bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold rounded-xl text-xs border border-slate-700 transition"
+            >
+              <span>Open Reviewer Sandbox</span>
+            </Link>
+          </div>
         </div>
 
       </div>

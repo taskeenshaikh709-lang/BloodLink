@@ -3,17 +3,17 @@ import json
 from app import create_app
 from models import db, User, Institution, BloodRequest, BloodInventory, Role, VerificationStatus, RequestStatus, ResponseStatus
 
+class TestConfig:
+    TESTING = True
+    SECRET_KEY = 'test-secret-key-32-bytes-long-super-secure-token'
+    SQLALCHEMY_DATABASE_URI = 'sqlite:///:memory:'
+    SQLALCHEMY_TRACK_MODIFICATIONS = False
+    STALE_INVENTORY_HOURS = 6
+
 class BloodLinkTestCase(unittest.TestCase):
     def setUp(self):
-        self.app = create_app()
-        self.app.config['TESTING'] = True
-        self.app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///:memory:'
+        self.app = create_app(TestConfig)
         self.client = self.app.test_client()
-
-        with self.app.app_context():
-            db.create_all()
-            from seed import seed_database
-            seed_database()
 
     def get_token(self, email, password='demo123'):
         res = self.client.post('/api/auth/login', json={'email': email, 'password': password})
@@ -78,6 +78,26 @@ class BloodLinkTestCase(unittest.TestCase):
             'response_note': 'Units cross-checked on shelf.'
         }, headers=headers)
         self.assertEqual(res.status_code, 200)
+
+    def test_request_chat_messages(self):
+        """Users can post and retrieve request-specific coordination messages."""
+        hospital_token = self.get_token('hospital@bloodlink.org')
+        headers = {'Authorization': f'Bearer {hospital_token}'}
+
+        # Post a message on requisition 1
+        res = self.client.post('/api/requests/1/messages', json={
+            'text': 'Pilot tube sample dispatched via emergency courier.'
+        }, headers=headers)
+        self.assertEqual(res.status_code, 201)
+        data = json.loads(res.data)
+        self.assertEqual(data['item']['sender_role'], Role.HOSPITAL)
+
+        # Retrieve messages
+        res_list = self.client.get('/api/requests/1/messages', headers=headers)
+        self.assertEqual(res_list.status_code, 200)
+        messages_data = json.loads(res_list.data)
+        self.assertTrue(len(messages_data['messages']) >= 1)
+        self.assertIn('Pilot tube', messages_data['messages'][-1]['text'])
 
     def test_stale_inventory_flagging(self):
         """Check stale inventory calculations."""

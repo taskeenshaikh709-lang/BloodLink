@@ -1,255 +1,260 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { useApp } from '../context/AppContext';
+import { Hero3DVisual } from '../components/Hero3DVisual';
+import { TiltCard } from '../components/TiltCard';
+import { ScrollReveal, AnimatedCounter } from '../components/ScrollReveal';
 import {
   Activity,
+  ArrowRight,
+  Building2,
+  Users,
   ShieldCheck,
   Clock,
-  Building2,
-  Hospital,
-  AlertTriangle,
-  ArrowRight,
-  Search,
-  CheckCircle2,
-  FileCheck2,
-  PhoneCall,
-  Lock,
-  Layers,
-  Sparkles
+  Layers
 } from 'lucide-react';
 
 export const LandingPage = () => {
-  const { switchDemoRole } = useApp();
+  const { institutions } = useApp();
+
+  const verifiedBanksCount = (institutions || []).filter(
+    (i) => i.institution_type === 'blood_bank' && i.verification_status === 'verified'
+  ).length;
+
+  const totalHospitalsCount = (institutions || []).filter(
+    (i) => i.institution_type === 'hospital'
+  ).length;
 
   return (
-    <div className="bg-slate-50 min-h-screen">
+    <div className="bg-white dark:bg-slate-950 min-h-screen text-slate-900 dark:text-slate-100 flex flex-col">
       
-      {/* Hero Section */}
-      <section className="relative overflow-hidden bg-white border-b border-slate-200 pt-12 pb-20 lg:pt-16 lg:pb-28">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          
-          <div className="text-center max-w-3xl mx-auto">
-            {/* Pill */}
-            <div className="inline-flex items-center space-x-2 bg-red-50 border border-red-200/80 px-3 py-1 rounded-full text-xs font-semibold text-red-700 mb-6">
-              <span className="w-2 h-2 rounded-full bg-red-600 animate-pulse"></span>
-              <span>Mumbai Emergency Transfusion Coordination Network</span>
-            </div>
-
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-slate-900 tracking-tight leading-tight">
-              One Emergency Protocol for <br />
-              <span className="text-red-600">Hospitals & Licensed Blood Centres</span>
-            </h1>
-
-            <p className="mt-5 text-base sm:text-lg text-slate-600 leading-relaxed max-w-2xl mx-auto">
-              BloodLink connects hospital transfusion teams and verified Form 28C blood centres across Mumbai to reduce frantic phone calls, eliminate unverified stock rumors, and coordinate emergency availability within seconds.
-            </p>
-
-            {/* Strict Regulatory Notice */}
-            <div className="mt-6 inline-block bg-slate-100 border border-slate-300/80 rounded-lg p-3 text-xs text-slate-700 max-w-xl text-left">
-              <div className="flex items-center space-x-1.5 font-bold text-slate-900 mb-0.5">
-                <AlertTriangle className="w-3.5 h-3.5 text-amber-600" />
-                <span>Statutory Scope & Legal Boundary</span>
+      {/* ===================================================================
+          1. HERO SECTION — Startup-Grade Composition & Floating 3D Medical Visual
+      ==================================================================== */}
+      <section className="relative overflow-hidden border-b border-slate-200 dark:border-slate-800 py-14 sm:py-20 lg:py-24 bg-slate-50/50 bg-hero-mesh">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+            
+            {/* Left Column: Typography & Primary Actions */}
+            <div className="lg:col-span-7 text-center lg:text-left">
+              <div className="inline-flex items-center space-x-2 bg-red-50 dark:bg-red-950/50 border border-red-200/80 dark:border-red-500/30 px-3.5 py-1.5 rounded-full text-xs font-semibold text-red-700 dark:text-red-300 mb-6 animate-fade-in shadow-xs">
+                <span className="w-2 h-2 rounded-full bg-red-600 animate-subtle-pulse" />
+                <span>Emergency Blood Coordination Platform • Mumbai Region</span>
               </div>
-              <span>BloodLink is a software coordination platform. It is <strong>NOT</strong> a blood bank, blood seller, medical provider, or commercial courier. Blood units cannot be purchased online. Availability is subject to crossmatch testing and hospital requisition.</span>
-            </div>
 
-            {/* Hero CTAs */}
-            <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3">
-              <Link
-                to="/register"
-                className="w-full sm:w-auto px-6 py-3.5 bg-red-600 hover:bg-red-700 text-white font-semibold rounded-xl shadow-sm transition flex items-center justify-center space-x-2 text-sm"
-              >
-                <span>Choose Your Role & Register</span>
-                <ArrowRight className="w-4 h-4" />
-              </Link>
-              <Link
-                to="/verified-directory"
-                className="w-full sm:w-auto px-6 py-3.5 bg-white hover:bg-slate-100 text-slate-800 font-semibold rounded-xl border border-slate-300 transition flex items-center justify-center space-x-2 text-sm"
-              >
-                <Search className="w-4 h-4 text-slate-500" />
-                <span>Browse Verified Mumbai Directory</span>
-              </Link>
-            </div>
+              <h1 className="text-3xl sm:text-4xl lg:text-5xl font-semibold text-slate-900 dark:text-white tracking-tight leading-[1.15] animate-fade-in-up">
+                Connecting Emergency Patients, Hospitals, &amp;{' '}
+                <span className="text-red-600 dark:text-red-400">Licensed Blood Banks</span>
+              </h1>
 
-            {/* Demo Quick Start Box */}
-            <div className="mt-10 p-4 rounded-2xl bg-slate-900 text-slate-200 border border-slate-800 text-xs text-left shadow-lg">
-              <div className="flex items-center justify-between mb-3 border-b border-slate-800 pb-2">
-                <div className="flex items-center space-x-2">
-                  <Sparkles className="w-4 h-4 text-amber-400" />
-                  <span className="font-bold text-white text-sm">Reviewer 1-Click Interactive Dashboards</span>
-                </div>
-                <span className="text-[10px] bg-slate-800 px-2 py-0.5 rounded text-slate-400 font-mono">FICTIONAL DATA</span>
-              </div>
-              <p className="text-slate-400 text-xs mb-3">
-                No setup required. Click any profile below to immediately launch that operational dashboard with realistic Mumbai hospital & blood bank scenarios:
+              <p className="mt-5 text-base sm:text-lg text-slate-600 dark:text-slate-300 max-w-2xl mx-auto lg:mx-0 leading-relaxed animate-fade-in-up-delay-1 font-normal">
+                BloodLink replaces frantic, multi-hour phone calls with a centralized digital coordination layer. Broadcast emergency requisitions simultaneously to verified Form 28C blood centres across Mumbai.
               </p>
-              <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
-                <Link
-                  to="/hospital"
-                  onClick={() => switchDemoRole('hospital')}
-                  className="bg-slate-800 hover:bg-slate-700 p-2.5 rounded-lg border border-slate-700 text-center transition group"
-                >
-                  <Hospital className="w-5 h-5 mx-auto text-blue-400 mb-1 group-hover:scale-110 transition" />
-                  <span className="font-semibold block text-white text-xs">Hospital</span>
-                  <span className="text-[10px] text-slate-400">KEM Transfusion</span>
-                </Link>
 
+              <div className="mt-8 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3.5 animate-fade-in-up-delay-2">
                 <Link
-                  to="/blood-bank"
-                  onClick={() => switchDemoRole('blood_bank')}
-                  className="bg-slate-800 hover:bg-slate-700 p-2.5 rounded-lg border border-slate-700 text-center transition group"
+                  to="/login"
+                  className="group w-full sm:w-auto px-7 py-3.5 bg-red-600 hover:bg-red-700 text-white font-semibold rounded-xl shadow-md hover:shadow-xl btn-press flex items-center justify-center space-x-2 text-base"
                 >
-                  <Building2 className="w-5 h-5 mx-auto text-red-400 mb-1 group-hover:scale-110 transition" />
-                  <span className="font-semibold block text-white text-xs">Blood Bank</span>
-                  <span className="text-[10px] text-slate-400">Tata Memorial BB</span>
+                  <span>Login to Coordinate</span>
+                  <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
                 </Link>
+                
+                <Link
+                  to="/how-it-works"
+                  className="w-full sm:w-auto px-7 py-3.5 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-100 font-semibold rounded-xl border border-slate-300 dark:border-slate-700 hover:border-slate-400 btn-press flex items-center justify-center space-x-2 text-base shadow-xs"
+                >
+                  <span>How It Works</span>
+                </Link>
+              </div>
 
-                <Link
-                  to="/caregiver"
-                  onClick={() => switchDemoRole('public')}
-                  className="bg-slate-800 hover:bg-slate-700 p-2.5 rounded-lg border border-slate-700 text-center transition group"
-                >
-                  <Activity className="w-5 h-5 mx-auto text-emerald-400 mb-1 group-hover:scale-110 transition" />
-                  <span className="font-semibold block text-white text-xs">Caregiver</span>
-                  <span className="text-[10px] text-slate-400">Patient Family</span>
-                </Link>
-
-                <Link
-                  to="/donor"
-                  onClick={() => switchDemoRole('donor')}
-                  className="bg-slate-800 hover:bg-slate-700 p-2.5 rounded-lg border border-slate-700 text-center transition group"
-                >
-                  <Clock className="w-5 h-5 mx-auto text-amber-400 mb-1 group-hover:scale-110 transition" />
-                  <span className="font-semibold block text-white text-xs">Donor (Opt-in)</span>
-                  <span className="text-[10px] text-slate-400">Voluntary</span>
-                </Link>
-
-                <Link
-                  to="/admin"
-                  onClick={() => switchDemoRole('admin')}
-                  className="bg-slate-800 hover:bg-slate-700 p-2.5 rounded-lg border border-slate-700 text-center transition group col-span-2 sm:col-span-1"
-                >
-                  <ShieldCheck className="w-5 h-5 mx-auto text-purple-400 mb-1 group-hover:scale-110 transition" />
-                  <span className="font-semibold block text-white text-xs">Admin</span>
-                  <span className="text-[10px] text-slate-400">Audit & Verify</span>
-                </Link>
+              {/* Statutory Healthcare Notice */}
+              <div className="mt-8 p-4 bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-500/30 rounded-xl text-left max-w-2xl mx-auto lg:mx-0 text-xs text-amber-900 dark:text-amber-200 leading-relaxed animate-fade-in flex items-start space-x-3">
+                <ShieldCheck className="w-4 h-4 text-amber-700 dark:text-amber-400 flex-shrink-0 mt-0.5" />
+                <div>
+                  <span className="font-semibold block mb-0.5">Statutory Healthcare Notice</span>
+                  BloodLink is a software coordination layer. It does not sell or store blood units. Physical crossmatching, pilot tube submission, and clinical compatibility testing remain strictly mandatory under the Drugs and Cosmetics Act.
+                </div>
               </div>
             </div>
 
-          </div>
+            {/* Right Column: Floating 3D Medical Illustration */}
+            <div className="lg:col-span-5 flex items-center justify-center">
+              <Hero3DVisual />
+            </div>
 
-        </div>
-      </section>
-
-      {/* The 3 Core Problems Solved */}
-      <section className="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center max-w-2xl mx-auto mb-12">
-          <h2 className="text-xs font-bold text-red-600 uppercase tracking-widest">Bridging Healthcare Fragmentation</h2>
-          <p className="text-2xl font-black text-slate-900 mt-1">Why Emergency Blood Search in Mumbai Fails</p>
-          <p className="text-slate-600 text-sm mt-2">
-            In severe trauma or chemotherapy emergencies, families and junior residents waste 2 to 4 vital hours making disjointed phone calls.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-            <div className="w-10 h-10 rounded-xl bg-red-100 text-red-600 flex items-center justify-center font-bold mb-4">
-              1
-            </div>
-            <h3 className="text-base font-bold text-slate-900 mb-2">Repeated, Frantic Phone Rounds</h3>
-            <p className="text-xs text-slate-600 leading-relaxed">
-              Hospital attendants and panicked relatives call 10+ blood centres individually. By the time a centre answers, stock may have changed or the contact is engaged.
-            </p>
-            <div className="mt-4 pt-3 border-t border-slate-100 text-xs font-semibold text-emerald-700 flex items-center space-x-1">
-              <CheckCircle2 className="w-3.5 h-3.5" />
-              <span>BloodLink: 1 Requisition → Simultaneous Network Dispatch</span>
-            </div>
-          </div>
-
-          <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-            <div className="w-10 h-10 rounded-xl bg-red-100 text-red-600 flex items-center justify-center font-bold mb-4">
-              2
-            </div>
-            <h3 className="text-base font-bold text-slate-900 mb-2">Uncertain & Stale Inventory</h3>
-            <p className="text-xs text-slate-600 leading-relaxed">
-              Static public lists do not display when stock was last physically verified. Families travel across Mumbai only to discover units are expired or reserved.
-            </p>
-            <div className="mt-4 pt-3 border-t border-slate-100 text-xs font-semibold text-emerald-700 flex items-center space-x-1">
-              <CheckCircle2 className="w-3.5 h-3.5" />
-              <span>BloodLink: Live Timestamps & Stale Inventory Flagging</span>
-            </div>
-          </div>
-
-          <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-            <div className="w-10 h-10 rounded-xl bg-red-100 text-red-600 flex items-center justify-center font-bold mb-4">
-              3
-            </div>
-            <h3 className="text-base font-bold text-slate-900 mb-2">Unregulated Brokers & Rumors</h3>
-            <p className="text-xs text-slate-600 leading-relaxed">
-              Desperation leads families to unverified social media forwards or exploitative middle-men charging illegal fees for blood donation.
-            </p>
-            <div className="mt-4 pt-3 border-t border-slate-100 text-xs font-semibold text-emerald-700 flex items-center space-x-1">
-              <CheckCircle2 className="w-3.5 h-3.5" />
-              <span>BloodLink: Form 28C Licensed Centres Only • Zero Fees</span>
-            </div>
           </div>
         </div>
       </section>
 
-      {/* Component & Clinical Distinction Notice */}
-      <section className="bg-slate-100 py-12 border-y border-slate-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
-            <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
-              <div>
-                <span className="text-xs font-bold text-blue-600 uppercase tracking-wider">Clinical Transfusion Reality</span>
-                <h3 className="text-xl font-black text-slate-900 mt-1">Beyond ABO/Rh: Whole Blood vs Component Therapy</h3>
-                <p className="text-xs sm:text-sm text-slate-600 mt-2 max-w-3xl leading-relaxed">
-                  Indian modern transfusion medicine relies on component therapy rather than whole blood. PRBC (red cells for trauma/anemia), Platelets / SDP (for dengue and oncology), FFP (for coagulopathy), and Cryoprecipitate (fibrinogen deficiency) have strict storage requirements (2°C–6°C vs -30°C vs 22°C continuous agitation). <strong>ABO/Rh match alone never replaces manual crossmatch or Coombs testing.</strong>
+      {/* ===================================================================
+          2. HOW BLOODLINK WORKS (3 SIMPLE STEPS)
+      ==================================================================== */}
+      <section className="py-16 sm:py-20 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          <ScrollReveal>
+            <div className="text-center mb-12">
+              <span className="text-xs font-semibold uppercase tracking-widest text-red-600 dark:text-red-400">
+                Streamlined Clinical Workflow
+              </span>
+              <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white mt-2">
+                How BloodLink Works
+              </h2>
+              <p className="text-base text-slate-600 dark:text-slate-300 mt-2 max-w-xl mx-auto">
+                A structured 3-step workflow ensuring speed, clarity, and patient safety.
+              </p>
+            </div>
+          </ScrollReveal>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
+            <ScrollReveal delay={40}>
+              <TiltCard className="h-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-7 transition-card hover-card-elevate">
+                <div className="w-11 h-11 rounded-xl bg-red-100 dark:bg-red-950/60 text-red-600 dark:text-red-400 border border-red-200/70 dark:border-red-500/30 flex items-center justify-center font-bold text-lg mb-5 shadow-xs">
+                  1
+                </div>
+                <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-2">Create Request</h3>
+                <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                  Hospital teams or family members submit blood requirements including blood group, component units, and clinical urgency.
                 </p>
-              </div>
-              <Link
-                to="/safety-transfusion"
-                className="px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-lg whitespace-nowrap transition"
-              >
-                Read Transfusion Protocol
-              </Link>
-            </div>
+              </TiltCard>
+            </ScrollReveal>
+
+            <ScrollReveal delay={110}>
+              <TiltCard className="h-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-7 transition-card hover-card-elevate">
+                <div className="w-11 h-11 rounded-xl bg-blue-100 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 border border-blue-200/70 dark:border-blue-500/30 flex items-center justify-center font-bold text-lg mb-5 shadow-xs">
+                  2
+                </div>
+                <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-2">Blood Banks Respond</h3>
+                <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                  Licensed Form 28C blood centres review incoming requests promptly and confirm current shelf availability.
+                </p>
+              </TiltCard>
+            </ScrollReveal>
+
+            <ScrollReveal delay={180}>
+              <TiltCard className="h-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-7 transition-card hover-card-elevate">
+                <div className="w-11 h-11 rounded-xl bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 border border-emerald-200/70 dark:border-emerald-500/30 flex items-center justify-center font-bold text-lg mb-5 shadow-xs">
+                  3
+                </div>
+                <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-2">Coordinate &amp; Collect</h3>
+                <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                  Hospital dispatches pilot sample tubes for physical crossmatch and collection without cold-chain delays.
+                </p>
+              </TiltCard>
+            </ScrollReveal>
           </div>
         </div>
       </section>
 
-      {/* Trust & Architecture Badges */}
-      <section className="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-10">
-          <h3 className="text-xs font-bold text-slate-500 uppercase tracking-wider">Operational Architecture Built For Trust</h3>
-          <p className="text-xl font-black text-slate-900 mt-1">Key Pillars of the BloodLink Coordination Model</p>
-        </div>
+      {/* ===================================================================
+          3. PLATFORM STAKEHOLDERS & NETWORK FOOTPRINT
+      ==================================================================== */}
+      <section className="py-16 sm:py-20 bg-slate-50/50 dark:bg-slate-950">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          <ScrollReveal>
+            <div className="text-center mb-12">
+              <span className="text-xs font-semibold uppercase tracking-widest text-red-600 dark:text-red-400">
+                Role-Based Architecture
+              </span>
+              <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white mt-2">
+                Built for Critical Care Coordination
+              </h2>
+              <p className="text-base text-slate-600 dark:text-slate-300 mt-2 max-w-xl mx-auto">
+                Connecting every authorized stakeholder through a unified, auditable healthcare portal.
+              </p>
+            </div>
+          </ScrollReveal>
 
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
-          <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
-            <ShieldCheck className="w-8 h-8 text-red-600 mx-auto mb-2" />
-            <h4 className="font-bold text-slate-900 text-sm">Form 28C Verified</h4>
-            <p className="text-xs text-slate-500 mt-1">Admin validates FDA Maharashtra licensing before access</p>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <ScrollReveal delay={40}>
+              <TiltCard className="h-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-7 transition-card hover-card-elevate">
+                <div className="w-12 h-12 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/70 dark:border-emerald-500/30 flex items-center justify-center mb-5">
+                  <Users className="w-6 h-6 text-emerald-600 dark:text-emerald-400" />
+                </div>
+                <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-2">Patients &amp; Families</h3>
+                <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                  Track blood request status in real time, view participating centres, and access verified emergency coordination channels.
+                </p>
+              </TiltCard>
+            </ScrollReveal>
+
+            <ScrollReveal delay={110}>
+              <TiltCard className="h-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-7 transition-card hover-card-elevate">
+                <div className="w-12 h-12 rounded-xl bg-blue-50 dark:bg-blue-950/60 border border-blue-200/70 dark:border-blue-500/30 flex items-center justify-center mb-5">
+                  <Activity className="w-6 h-6 text-blue-600 dark:text-blue-400" />
+                </div>
+                <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-2">Hospitals</h3>
+                <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                  Broadcast emergency transfusion requisitions, prevent duplicate requests, and coordinate pilot tube delivery cleanly.
+                </p>
+              </TiltCard>
+            </ScrollReveal>
+
+            <ScrollReveal delay={180}>
+              <TiltCard className="h-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-7 transition-card hover-card-elevate">
+                <div className="w-12 h-12 rounded-xl bg-red-50 dark:bg-red-950/60 border border-red-200/70 dark:border-red-500/30 flex items-center justify-center mb-5">
+                  <Building2 className="w-6 h-6 text-red-600 dark:text-red-400" />
+                </div>
+                <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-2">Blood Banks</h3>
+                <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                  Form 28C licensed centres manage incoming emergency queries, flag stale counts, and report live shelf availability.
+                </p>
+              </TiltCard>
+            </ScrollReveal>
           </div>
 
-          <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
-            <Lock className="w-8 h-8 text-blue-600 mx-auto mb-2" />
-            <h4 className="font-bold text-slate-900 text-sm">Privacy Isolated</h4>
-            <p className="text-xs text-slate-500 mt-1">No broadcast of private patient records or full contact</p>
+          {/* Genuine Database / Demo Network Metrics */}
+          <ScrollReveal delay={80}>
+            <div className="mt-12 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8 shadow-sm">
+              <div className="text-center mb-6">
+                <span className="text-[11px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                  Active Prototype Directory Footprint (Mumbai Metropolitan Cluster)
+                </span>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 text-center items-center">
+                <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70">
+                  <div className="flex items-center justify-center space-x-2 text-3xl font-bold text-slate-900 dark:text-white">
+                    <Layers className="w-6 h-6 text-red-600 dark:text-red-400" />
+                    <AnimatedCounter value={verifiedBanksCount} />
+                  </div>
+                  <div className="text-xs font-medium text-slate-600 dark:text-slate-300 mt-1.5">
+                    Licensed Blood Centres Loaded
+                  </div>
+                </div>
+
+                <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70">
+                  <div className="flex items-center justify-center space-x-2 text-3xl font-bold text-slate-900 dark:text-white">
+                    <Building2 className="w-6 h-6 text-blue-600 dark:text-blue-400" />
+                    <AnimatedCounter value={totalHospitalsCount} />
+                  </div>
+                  <div className="text-xs font-medium text-slate-600 dark:text-slate-300 mt-1.5">
+                    Partner Hospital Nodes Loaded
+                  </div>
+                </div>
+
+                <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70">
+                  <div className="flex items-center justify-center space-x-2 text-3xl font-bold text-slate-900 dark:text-white">
+                    <Clock className="w-6 h-6 text-emerald-600 dark:text-emerald-400" />
+                    <span>24/7</span>
+                  </div>
+                  <div className="text-xs font-medium text-slate-600 dark:text-slate-300 mt-1.5">
+                    Digital Coordination Layer
+                  </div>
+                </div>
+              </div>
+            </div>
+          </ScrollReveal>
+
+          <div className="text-center mt-12">
+            <Link
+              to="/login"
+              className="group inline-flex items-center space-x-2 px-6 py-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-base font-semibold text-red-600 dark:text-red-400 hover:border-red-300 dark:hover:border-red-500/50 shadow-xs transition-smooth btn-press"
+            >
+              <span>Access Account to Get Started</span>
+              <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+            </Link>
           </div>
 
-          <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
-            <Clock className="w-8 h-8 text-amber-600 mx-auto mb-2" />
-            <h4 className="font-bold text-slate-900 text-sm">Stale Stock Alerts</h4>
-            <p className="text-xs text-slate-500 mt-1">Inventory over 6 hours old automatically flagged STALE</p>
-          </div>
-
-          <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
-            <FileCheck2 className="w-8 h-8 text-emerald-600 mx-auto mb-2" />
-            <h4 className="font-bold text-slate-900 text-sm">Immutable Audit Log</h4>
-            <p className="text-xs text-slate-500 mt-1">Every response and status change recorded with timestamps</p>
-          </div>
         </div>
       </section>
 
