@@ -105,7 +105,7 @@ npm --prefix frontend run build
 1. Create a **PostgreSQL** database on Render and copy its **Internal Database URL**.
 2. Create a new **Web Service** on Render connected to your GitHub repo with **Root Directory** set to `backend` (or deploy via the root `render.yaml` Blueprint).
 3. **Build Command:** `pip install -r requirements.txt`
-4. **Start Command:** `flask db upgrade && flask seed && gunicorn run:app --bind 0.0.0.0:$PORT --workers 2 --threads 4 --timeout 120`
+4. **Start Command:** `flask --app run:app db upgrade && flask --app run:app seed && gunicorn run:app --bind 0.0.0.0:$PORT --workers 2 --threads 4 --timeout 120`
 5. **Health Check Path:** `/api/v1/health`
 6. Set environment variables: `FLASK_APP=run.py`, `FLASK_ENV=production`, `DATABASE_URL`, `SECRET_KEY`, `JWT_SECRET_KEY`, `CORS_ORIGINS` (e.g. `https://your-app.vercel.app`), `ENABLE_DEMO_SWITCH=true`.
 
