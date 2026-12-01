@@ -14,12 +14,23 @@ def _normalize_database_url(url: str) -> str:
     return url
 
 
+DEFAULT_CORS_ORIGINS = [
+    'https://bloodlink-eta-rouge.vercel.app',
+    'http://localhost:5173',
+    'http://127.0.0.1:5173',
+    'http://localhost:4173',
+    'http://127.0.0.1:4173',
+]
+
+
 def _parse_cors_origins(raw: str):
-    cleaned = (raw or '*').strip()
-    if cleaned == '*':
-        return '*'
-    origins = [origin.strip().rstrip('/') for origin in cleaned.split(',') if origin.strip()]
-    return origins or '*'
+    origins = list(DEFAULT_CORS_ORIGINS)
+    if raw and raw.strip() != '*':
+        for origin in raw.split(','):
+            cleaned = origin.strip().rstrip('/')
+            if cleaned and cleaned != '*' and cleaned not in origins:
+                origins.append(cleaned)
+    return origins
 
 
 class Config:
@@ -28,7 +39,7 @@ class Config:
     JWT_ACCESS_TOKEN_EXPIRES = timedelta(hours=int(os.environ.get('JWT_EXPIRES_HOURS', '24')))
     SQLALCHEMY_DATABASE_URI = _normalize_database_url(os.environ.get('DATABASE_URL', ''))
     SQLALCHEMY_TRACK_MODIFICATIONS = False
-    CORS_ORIGINS = _parse_cors_origins(os.environ.get('CORS_ORIGINS', '*'))
+    CORS_ORIGINS = _parse_cors_origins(os.environ.get('CORS_ORIGINS', ''))
     STALE_INVENTORY_HOURS = int(os.environ.get('STALE_INVENTORY_HOURS', '6'))
     ENABLE_DEMO_SWITCH = os.environ.get('ENABLE_DEMO_SWITCH', 'true').lower() == 'true'
 

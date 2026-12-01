@@ -17,9 +17,11 @@ def create_app(config_class=Config):
         app,
         resources={
             r"/api/*": {
-                "origins": app.config.get('CORS_ORIGINS', '*'),
+                "origins": app.config.get('CORS_ORIGINS'),
                 "methods": ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
                 "allow_headers": ["Content-Type", "Authorization"],
+                "expose_headers": ["Content-Type", "Authorization"],
+                "max_age": 3600,
             }
         },
     )
