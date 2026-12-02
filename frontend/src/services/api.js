@@ -1,20 +1,86 @@
+
 /**
  * BloodLink API Service Layer
- * Connects the React frontend to the Flask REST API (/api/v1).
+ * Connects React frontend to Flask REST API.
+ * Production API: https://bloodlink-api-wllc.onrender.com/api/v1
  */
+
+// --------------------------------------------------
+// 1. API BASE URL CONFIGURATION
+// --------------------------------------------------
+
+const DEFAULT_PRODUCTION_API_URL =
+  'https://bloodlink-api-wllc.onrender.com/api/v1';
+
+const DEFAULT_DEVELOPMENT_API_URL =
+  'http://127.0.0.1:5000/api/v1';
 
 const RAW_API_BASE_URL =
   import.meta.env.VITE_API_BASE_URL ||
   import.meta.env.VITE_API_URL ||
   '';
 
-const API_BASE_URL = (RAW_API_BASE_URL || 'http://127.0.0.1:5000/api/v1').replace(/\/+$/, '');
+/**
+ * Normalize the API URL.
+ * Automatically adds /api/v1 if it is missing.
+ */
+function normalizeApiBaseUrl(value) {
+  const trimmedValue = (value || '').trim().replace(/\/+$/, '');
+
+  if (!trimmedValue) {
+    return import.meta.env.PROD
+      ? DEFAULT_PRODUCTION_API_URL
+      : DEFAULT_DEVELOPMENT_API_URL;
+  }
+
+  try {
+    const url = new URL(trimmedValue);
+
+    const pathname = url.pathname.replace(/\/+$/, '');
+
+    if (!pathname) {
+      url.pathname = '/api/v1';
+    } else if (
+      pathname !== '/api/v1' &&
+      !pathname.endsWith('/api/v1')
+    ) {
+      url.pathname = `${pathname}/api/v1`;
+    }
+
+    return url.toString().replace(/\/+$/, '');
+  } catch {
+    console.error('Invalid BloodLink API URL:', trimmedValue);
+
+    return import.meta.env.PROD
+      ? DEFAULT_PRODUCTION_API_URL
+      : DEFAULT_DEVELOPMENT_API_URL;
+  }
+}
+
+const API_BASE_URL = normalizeApiBaseUrl(RAW_API_BASE_URL);
+
+// --------------------------------------------------
+// 2. BACKEND API ENABLE/DISABLE CONFIGURATION
+// --------------------------------------------------
 
 export const USE_BACKEND_API =
   import.meta.env.VITE_USE_BACKEND_API === 'true' ||
-  (import.meta.env.PROD && Boolean(RAW_API_BASE_URL) && import.meta.env.VITE_USE_BACKEND_API !== 'false');
+  (
+    import.meta.env.PROD &&
+    import.meta.env.VITE_USE_BACKEND_API !== 'false'
+  );
+
+console.info('BloodLink API Configuration:', {
+  apiBaseUrl: API_BASE_URL,
+  backendEnabled: USE_BACKEND_API,
+  environment: import.meta.env.MODE,
+});
 
 const REQUEST_TIMEOUT_MS = 25000;
+
+// --------------------------------------------------
+// 3. API ERROR HANDLING
+// --------------------------------------------------
 
 class ApiError extends Error {
   constructor(message, status, data) {
@@ -25,10 +91,19 @@ class ApiError extends Error {
   }
 }
 
+// --------------------------------------------------
+// 4. COMMON API REQUEST FUNCTION
+// --------------------------------------------------
+
 async function request(endpoint, options = {}) {
   const token = localStorage.getItem('bl_auth_token');
+
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+
+  const timeoutId = setTimeout(
+    () => controller.abort(),
+    REQUEST_TIMEOUT_MS
+  );
 
   const headers = {
     'Content-Type': 'application/json',
@@ -37,14 +112,19 @@ async function request(endpoint, options = {}) {
   };
 
   try {
-    const response = await fetch(`${API_BASE_URL}${endpoint}`, {
-      ...options,
-      headers,
-      signal: options.signal || controller.signal,
-    });
+    const response = await fetch(
+      `${API_BASE_URL}${endpoint}`,
+      {
+        ...options,
+        headers,
+        signal: options.signal || controller.signal,
+      }
+    );
 
     let data = null;
+
     const contentType = response.headers.get('content-type');
+
     if (contentType && contentType.includes('application/json')) {
       data = await response.json();
     } else {
@@ -54,37 +134,65 @@ async function request(endpoint, options = {}) {
     if (!response.ok) {
       if (response.status === 401 && token) {
         localStorage.removeItem('bl_auth_token');
-        window.dispatchEvent(new CustomEvent('bloodlink:auth-expired'));
+
+        window.dispatchEvent(
+          new CustomEvent('bloodlink:auth-expired')
+        );
       }
+
       const errorMessage =
-        (data && typeof data === 'object' && (data.error || data.message)) ||
-        (response.status >= 500
-          ? 'Server is temporarily unavailable. Please try again in a moment.'
-          : `HTTP Request Failed (${response.status}: ${response.statusText})`);
-      throw new ApiError(errorMessage, response.status, data);
+        (
+          data &&
+          typeof data === 'object' &&
+          (data.error || data.message)
+        ) ||
+        (
+          response.status >= 500
+            ? 'Server is temporarily unavailable. Please try again.'
+            : `HTTP Request Failed (${response.status}: ${response.statusText})`
+        );
+
+      throw new ApiError(
+        errorMessage,
+        response.status,
+        data
+      );
     }
 
     return data;
+
   } catch (err) {
     if (err instanceof ApiError) {
       throw err;
     }
+
     if (err?.name === 'AbortError') {
       throw new ApiError(
-        'Request timed out. The backend server may be waking up from sleep; please retry in a few seconds.',
+        'Request timed out. The backend may be waking up. Please retry.',
         408,
         null
       );
     }
+
+    console.error('BloodLink API request failed:', {
+      url: `${API_BASE_URL}${endpoint}`,
+      error: err,
+    });
+
     throw new ApiError(
       `Unable to reach the BloodLink API (${API_BASE_URL}). Please verify your connection or try again shortly.`,
       0,
       null
     );
+
   } finally {
     clearTimeout(timeoutId);
   }
 }
+
+// --------------------------------------------------
+// 5. AUTHENTICATION API
+// --------------------------------------------------
 
 export const authApi = {
   async login(email, password) {
@@ -92,7 +200,11 @@ export const authApi = {
       method: 'POST',
       body: JSON.stringify({ email, password }),
     });
-    if (data.token) localStorage.setItem('bl_auth_token', data.token);
+
+    if (data.token) {
+      localStorage.setItem('bl_auth_token', data.token);
+    }
+
     return data;
   },
 
@@ -101,7 +213,11 @@ export const authApi = {
       method: 'POST',
       body: JSON.stringify({ role }),
     });
-    if (data.token) localStorage.setItem('bl_auth_token', data.token);
+
+    if (data.token) {
+      localStorage.setItem('bl_auth_token', data.token);
+    }
+
     return data;
   },
 
@@ -110,22 +226,34 @@ export const authApi = {
       method: 'POST',
       body: JSON.stringify(userData),
     });
-    if (data.token) localStorage.setItem('bl_auth_token', data.token);
+
+    if (data.token) {
+      localStorage.setItem('bl_auth_token', data.token);
+    }
+
     return data;
   },
 
   async getMe() {
-    return request('/auth/me', { method: 'GET' });
+    return request('/auth/me', {
+      method: 'GET',
+    });
   },
 
   async logout() {
     try {
-      await request('/auth/logout', { method: 'POST' });
+      await request('/auth/logout', {
+        method: 'POST',
+      });
     } finally {
       localStorage.removeItem('bl_auth_token');
     }
   },
 };
+
+// --------------------------------------------------
+// 6. PROFILE API
+// --------------------------------------------------
 
 export const profileApi = {
   async update(payload) {
@@ -136,14 +264,24 @@ export const profileApi = {
   },
 };
 
+// --------------------------------------------------
+// 7. BLOOD REQUESTS API
+// --------------------------------------------------
+
 export const requestsApi = {
   async getAll(params = {}) {
     const query = new URLSearchParams(params).toString();
-    return request(`/requests${query ? `?${query}` : ''}`, { method: 'GET' });
+
+    return request(
+      `/requests${query ? `?${query}` : ''}`,
+      { method: 'GET' }
+    );
   },
 
   async getById(requestId) {
-    return request(`/requests/${requestId}`, { method: 'GET' });
+    return request(`/requests/${requestId}`, {
+      method: 'GET',
+    });
   },
 
   async create(payload) {
@@ -167,10 +305,17 @@ export const requestsApi = {
     });
   },
 
-  async respondToRequest(requestId, { status, available_units_reported, response_note }) {
+  async respondToRequest(
+    requestId,
+    { status, available_units_reported, response_note }
+  ) {
     return request(`/requests/${requestId}/responses`, {
       method: 'POST',
-      body: JSON.stringify({ status, available_units_reported, response_note }),
+      body: JSON.stringify({
+        status,
+        available_units_reported,
+        response_note,
+      }),
     });
   },
 
@@ -182,9 +327,15 @@ export const requestsApi = {
   },
 };
 
+// --------------------------------------------------
+// 8. MESSAGES API
+// --------------------------------------------------
+
 export const messagesApi = {
   async getByRequest(requestId) {
-    return request(`/requests/${requestId}/messages`, { method: 'GET' });
+    return request(`/requests/${requestId}/messages`, {
+      method: 'GET',
+    });
   },
 
   async send(requestId, message) {
@@ -195,9 +346,15 @@ export const messagesApi = {
   },
 };
 
+// --------------------------------------------------
+// 9. INVENTORY API
+// --------------------------------------------------
+
 export const inventoryApi = {
   async getAll() {
-    return request('/inventory', { method: 'GET' });
+    return request('/inventory', {
+      method: 'GET',
+    });
   },
 
   async updateItem(payload) {
@@ -208,30 +365,54 @@ export const inventoryApi = {
   },
 };
 
+// --------------------------------------------------
+// 10. INSTITUTION DIRECTORY API
+// --------------------------------------------------
+
 export const directoryApi = {
   async getInstitutions(params = {}) {
     const query = new URLSearchParams(params).toString();
-    return request(`/institutions${query ? `?${query}` : ''}`, { method: 'GET' });
+
+    return request(
+      `/institutions${query ? `?${query}` : ''}`,
+      { method: 'GET' }
+    );
   },
 };
+
+// --------------------------------------------------
+// 11. NOTIFICATIONS API
+// --------------------------------------------------
 
 export const notificationsApi = {
   async getAll() {
-    return request('/notifications', { method: 'GET' });
+    return request('/notifications', {
+      method: 'GET',
+    });
   },
 
   async markRead(notifId) {
-    return request(`/notifications/${notifId}/read`, { method: 'PATCH' });
+    return request(`/notifications/${notifId}/read`, {
+      method: 'PATCH',
+    });
   },
 
   async markAllRead() {
-    return request('/notifications/read-all', { method: 'POST' });
+    return request('/notifications/read-all', {
+      method: 'POST',
+    });
   },
 };
 
+// --------------------------------------------------
+// 12. ADMIN API
+// --------------------------------------------------
+
 export const adminApi = {
   async getOverview() {
-    return request('/admin/overview', { method: 'GET' });
+    return request('/admin/overview', {
+      method: 'GET',
+    });
   },
 
   async verifyInstitution(instId, status) {
@@ -249,8 +430,14 @@ export const adminApi = {
   },
 };
 
+// --------------------------------------------------
+// 13. HEALTH CHECK API
+// --------------------------------------------------
+
 export const healthApi = {
   async check() {
-    return request('/health', { method: 'GET' });
+    return request('/health', {
+      method: 'GET',
+    });
   },
 };
